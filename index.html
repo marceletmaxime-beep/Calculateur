@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Coin Trader — Calculateur</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #050d1a;
+    --bg-card: #0a1628;
+    --bg-card2: #0d1e35;
+    --border: #1a3a5c;
+    --border-glow: #1e6bbd;
+    --blue-primary: #1a6fd4;
+    --blue-light: #2e8ef5;
+    --blue-grad: linear-gradient(135deg, #1a6fd4, #2e9fff);
+    --blue-grad2: linear-gradient(135deg, #1460b8, #1e80e0);
+    --red-grad: linear-gradient(135deg, #c0392b, #e74c3c);
+    --green: #00d97e;
+    --red: #ff4d6d;
+    --gold: #f5c518;
+    --text: #e8f0fc;
+    --text-muted: #6a8aad;
+    --text-dim: #3a5a7c;
+    --glow: 0 0 20px rgba(30, 107, 189, 0.4);
+    --glow-strong: 0 0 30px rgba(46, 159, 255, 0.5);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    font-family: 'Exo 2', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(26,111,212,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(14,40,80,0.4) 0%, transparent 60%);
+    display: flex;
+    justify-content: center;
+    padding: 0 0 40px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 16px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0 20px;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--blue-grad);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: var(--glow);
+  }
+
+  .header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #e8f0fc, #5eb4ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Card */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(46,159,255,0.5), transparent);
+  }
+
+  .card-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title span { color: var(--blue-light); }
+
+  /* Grid inputs */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .input-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    padding-left: 4px;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input[type="number"]:focus {
+    border-color: var(--blue-light);
+    box-shadow: 0 0 0 3px rgba(46,143,245,0.15);
+  }
+
+  input[type="number"]::placeholder { color: var(--text-dim); font-weight: 400; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  /* Direction toggle */
+  .direction-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .dir-btn {
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card2);
+    color: var(--text-muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .dir-btn.active-buy {
+    background: rgba(0,217,126,0.12);
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 12px rgba(0,217,126,0.2);
+  }
+
+  .dir-btn.active-sell {
+    background: rgba(255,77,109,0.12);
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 0 12px rgba(255,77,109,0.2);
+  }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: var(--blue-grad);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--glow);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .btn-primary:hover { filter: brightness(1.15); box-shadow: var(--glow-strong); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-danger {
+    width: 100%;
+    padding: 14px;
+    background: var(--red-grad);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    margin-top: 10px;
+  }
+
+  .btn-danger:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* Results panel */
+  .results {
+    display: none;
+    margin-top: 14px;
+  }
+
+  .results.show { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .result-item {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .result-item.blue::after { background: var(--blue-grad); }
+  .result-item.green::after { background: linear-gradient(90deg, var(--green), #00b868); }
+  .result-item.red::after { background: linear-gradient(90deg, var(--red), #c0392b); }
+  .result-item.gold::after { background: linear-gradient(90deg, var(--gold), #e5a800); }
+
+  .result-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .result-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .result-item.blue .result-value { color: var(--blue-light); }
+  .result-item.green .result-value { color: var(--green); }
+  .result-item.red .result-value { color: var(--red); }
+  .result-item.gold .result-value { color: var(--gold); }
+
+  .result-full {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .rr-badge {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* History */
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .history-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .history-count {
+    background: var(--blue-grad);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .empty-history {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--text-dim);
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  .trade-item {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    position: relative;
+    animation: slideIn 0.3s ease;
+    transition: border-color 0.2s;
+  }
+
+  .trade-item:hover { border-color: var(--border-glow); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .trade-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .trade-item.buy::before { background: var(--green); }
+  .trade-item.sell::before { background: var(--red); }
+
+  .trade-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .trade-symbol {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .trade-dir {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+
+  .trade-dir.buy { background: rgba(0,217,126,0.15); color: var(--green); }
+  .trade-dir.sell { background: rgba(255,77,109,0.15); color: var(--red); }
+
+  .trade-date {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .trade-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .trade-stat { text-align: center; }
+
+  .trade-stat-label {
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .trade-stat-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .trade-stat-value.g { color: var(--green); }
+  .trade-stat-value.r { color: var(--red); }
+  .trade-stat-value.gold { color: var(--gold); }
+
+  .delete-btn {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 22px; height: 22px;
+    background: rgba(255,77,109,0.1);
+    border: 1px solid rgba(255,77,109,0.2);
+    border-radius: 4px;
+    color: var(--red);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    opacity: 0;
+  }
+
+  .trade-item:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { background: rgba(255,77,109,0.25); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-box {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .stat-box-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stat-box-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stat-box-value.green { color: var(--green); }
+  .stat-box-value.gold { color: var(--gold); }
+
+  /* Separator */
+  .sep {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 16px 0;
+  }
+
+  /* Custom select dropdown */
+  .custom-select {
+    position: relative;
+    margin-bottom: 14px;
+    user-select: none;
+  }
+
+  .custom-select-selected {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--blue-grad);
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: var(--glow);
+    transition: filter 0.2s;
+  }
+
+  .custom-select-selected:hover { filter: brightness(1.1); }
+
+  .custom-arrow {
+    font-size: 12px;
+    transition: transform 0.2s;
+    opacity: 0.8;
+  }
+
+  .custom-select.open .custom-arrow { transform: rotate(180deg); }
+
+  .custom-select-options {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0; right: 0;
+    background: #0d1e35;
+    border: 1px solid var(--border-glow);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    z-index: 100;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), var(--glow);
+  }
+
+  .custom-select.open .custom-select-options { display: block; animation: fadeIn 0.15s ease; }
+
+  .custom-option {
+    padding: 13px 18px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    letter-spacing: 0.5px;
+  }
+
+  .custom-option:hover { background: rgba(46,143,245,0.15); color: var(--text); }
+  .custom-option.selected-opt { color: var(--blue-light); background: rgba(26,111,212,0.1); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(4px)}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-icon">📈</div>
+    <h1>LE COIN TRADER</h1>
+  </div>
+
+  <!-- Calculator Card -->
+  <div class="card" id="main-card">
+    <div class="card-title">⚡ <span>Nouveau Trade</span></div>
+
+    <!-- Asset selector custom -->
+    <div class="custom-select" id="custom-select">
+      <div class="custom-select-selected" id="select-trigger">
+        <span id="selected-label">Gold (XAUUSD)</span>
+        <span class="custom-arrow" id="custom-arrow">&#9660;</span>
+      </div>
+      <div class="custom-select-options" id="custom-options">
+        <div class="custom-option selected-opt" data-value="XAUUSD">Gold (XAUUSD)</div>
+        <div class="custom-option" data-value="DE40">DAX (GER40)</div>
+      </div>
+    </div>
+    <input type="hidden" id="asset" value="XAUUSD">
+
+    <!-- Direction BUY/SELL -->
+    <div class="direction-toggle">
+      <button class="dir-btn active-buy" id="btn-buy">▲ BUY / LONG</button>
+      <button class="dir-btn" id="btn-sell">▼ SELL / SHORT</button>
+    </div>
+
+    <!-- Inputs -->
+    <div class="grid-2">
+      <div class="input-group">
+        <div class="input-label">LOT</div>
+        <input type="number" id="lot" placeholder="0.10" step="0.01" min="0.01">
+      </div>
+      <div class="input-group">
+        <div class="input-label">ENTRÉE</div>
+        <input type="number" id="entry" placeholder="2340.00" step="0.00001">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="input-group">
+        <div class="input-label">STOP LOSS</div>
+        <input type="number" id="sl" placeholder="2330.00" step="0.00001">
+      </div>
+      <div class="input-group">
+        <div class="input-label">TAKE PROFIT</div>
+        <input type="number" id="tp" placeholder="2360.00" step="0.00001">
+      </div>
+    </div>
+
+    <button class="btn-primary" id="calc-btn">⚡ CALCULER + SAUVEGARDER</button>
+
+    <!-- Results -->
+    <div class="results" id="results">
+      <div class="sep"></div>
+      <div class="result-grid">
+        <div class="result-item blue">
+          <div class="result-label">Pips SL</div>
+          <div class="result-value" id="pips-sl">—</div>
+        </div>
+        <div class="result-item gold">
+          <div class="result-label">Pips TP</div>
+          <div class="result-value" id="pips-tp">—</div>
+        </div>
+        <div class="result-item red">
+          <div class="result-label">Risque $</div>
+          <div class="result-value" id="risk-usd">—</div>
+        </div>
+        <div class="result-item green">
+          <div class="result-label">Gain $</div>
+          <div class="result-value" id="gain-usd">—</div>
+        </div>
+      </div>
+      <div class="result-full">
+        <div>
+          <div class="result-label" style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;">Risk / Reward Ratio</div>
+          <div class="rr-badge" id="rr-value">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="result-label" style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;">Valeur pip</div>
+          <div style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--blue-light)" id="pip-value">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <div class="history-header">
+      <div class="history-title">📋 Historique <span class="history-count" id="trade-count">0</span></div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="stats-bar" id="stats-bar" style="display:none">
+      <div class="stat-box">
+        <div class="stat-box-label">Trades</div>
+        <div class="stat-box-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">RR Moyen</div>
+        <div class="stat-box-value gold" id="stat-rr">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Risque Total</div>
+        <div class="stat-box-value" style="color:var(--red)" id="stat-risk">$0</div>
+      </div>
+    </div>
+
+    <div id="history-list">
+      <div class="empty-history">Aucun trade enregistré.<br>Calculez votre premier trade !</div>
+    </div>
+
+    <button class="btn-danger" id="btn-clear" style="display:none">🗑 Vider l'historique</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ── State ──────────────────────────────────────────────────────────────────
+  let direction = 'BUY';
+  let trades = [];
+
+  try { trades = JSON.parse(localStorage.getItem('lct_trades') || '[]'); } catch(e) { trades = []; }
+
+  const ASSETS = {
+    'XAUUSD': { pipSize: 0.1,  pipVal: 10,   name: 'Gold' },
+    'DE40':   { pipSize: 1,    pipVal: 1.17, name: 'DAX' },
+  };
+
+  // ── Custom dropdown ────────────────────────────────────────────────────────
+  const selectWrap = document.getElementById('custom-select');
+  const trigger    = document.getElementById('select-trigger');
+  const options    = document.querySelectorAll('.custom-option');
+
+  trigger.addEventListener('click', function(e) {
+    e.stopPropagation();
+    selectWrap.classList.toggle('open');
+  });
+
+  options.forEach(function(opt) {
+    opt.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const value = opt.dataset.value;
+      const label = opt.textContent.trim();
+      document.getElementById('asset').value = value;
+      document.getElementById('selected-label').textContent = label;
+      options.forEach(function(o) { o.classList.remove('selected-opt'); });
+      opt.classList.add('selected-opt');
+      selectWrap.classList.remove('open');
+    });
+  });
+
+  document.addEventListener('click', function() {
+    selectWrap.classList.remove('open');
+  });
+
+  // ── Direction ──────────────────────────────────────────────────────────────
+  document.getElementById('btn-buy').addEventListener('click', function() { setDirection('BUY'); });
+  document.getElementById('btn-sell').addEventListener('click', function() { setDirection('SELL'); });
+
+  function setDirection(dir) {
+    direction = dir;
+    document.getElementById('btn-buy').className  = 'dir-btn' + (dir === 'BUY'  ? ' active-buy'  : '');
+    document.getElementById('btn-sell').className = 'dir-btn' + (dir === 'SELL' ? ' active-sell' : '');
+  }
+
+  // ── Calculate ──────────────────────────────────────────────────────────────
+  document.getElementById('calc-btn').addEventListener('click', calculate);
+
+  function calculate() {
+    const asset = document.getElementById('asset').value;
+    const lot   = parseFloat(document.getElementById('lot').value);
+    const entry = parseFloat(document.getElementById('entry').value);
+    const sl    = parseFloat(document.getElementById('sl').value);
+    const tp    = parseFloat(document.getElementById('tp').value);
+
+    if (!lot || !entry || !sl || !tp) { shake(); return; }
+
+    const cfg     = ASSETS[asset];
+    const pipsSL  = Math.abs(entry - sl)  / cfg.pipSize;
+    const pipsTP  = Math.abs(tp - entry)  / cfg.pipSize;
+    const riskUSD = pipsSL * cfg.pipVal * lot;
+    const gainUSD = pipsTP * cfg.pipVal * lot;
+    const rr      = gainUSD / riskUSD;
+    const pipVpL  = cfg.pipVal * lot;
+
+    document.getElementById('pips-sl').textContent  = pipsSL.toFixed(1);
+    document.getElementById('pips-tp').textContent  = pipsTP.toFixed(1);
+    document.getElementById('risk-usd').textContent = '$' + riskUSD.toFixed(2);
+    document.getElementById('gain-usd').textContent = '$' + gainUSD.toFixed(2);
+    document.getElementById('rr-value').textContent = '1 : ' + rr.toFixed(2);
+    document.getElementById('pip-value').textContent= '$' + pipVpL.toFixed(2) + '/pip';
+
+    document.getElementById('results').classList.add('show');
+
+    const trade = {
+      id: Date.now(), asset, direction,
+      lot, entry, sl, tp,
+      pipsSL:  pipsSL.toFixed(1),
+      pipsTP:  pipsTP.toFixed(1),
+      riskUSD: riskUSD.toFixed(2),
+      gainUSD: gainUSD.toFixed(2),
+      rr:      rr.toFixed(2),
+      date:    new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })
+    };
+
+    trades.unshift(trade);
+    saveTrades();
+    renderHistory();
+  }
+
+  // ── History ────────────────────────────────────────────────────────────────
+  document.getElementById('btn-clear').addEventListener('click', function() {
+    if (confirm('Vider tout l\'historique ?')) {
+      trades = [];
+      saveTrades();
+      renderHistory();
+    }
+  });
+
+  function deleteTrade(id) {
+    trades = trades.filter(function(t) { return t.id !== id; });
+    saveTrades();
+    renderHistory();
+  }
+
+  function saveTrades() {
+    try { localStorage.setItem('lct_trades', JSON.stringify(trades)); } catch(e) {}
+  }
+
+  function renderHistory() {
+    const list     = document.getElementById('history-list');
+    const countEl  = document.getElementById('trade-count');
+    const statsBar = document.getElementById('stats-bar');
+    const btnClear = document.getElementById('btn-clear');
+
+    countEl.textContent = trades.length;
+
+    if (trades.length === 0) {
+      list.innerHTML = '<div class="empty-history">Aucun trade enregistré.<br>Calculez votre premier trade !</div>';
+      statsBar.style.display = 'none';
+      btnClear.style.display = 'none';
+      return;
+    }
+
+    statsBar.style.display = 'grid';
+    btnClear.style.display = 'block';
+
+    const avgRR    = (trades.reduce(function(a,t){ return a + parseFloat(t.rr); }, 0) / trades.length).toFixed(2);
+    const totalRisk= trades.reduce(function(a,t){ return a + parseFloat(t.riskUSD); }, 0).toFixed(2);
+
+    document.getElementById('stat-total').textContent = trades.length;
+    document.getElementById('stat-rr').textContent    = '1:' + avgRR;
+    document.getElementById('stat-risk').textContent  = '$' + totalRisk;
+
+    list.innerHTML = trades.map(function(t) {
+      return '<div class="trade-item ' + t.direction.toLowerCase() + '">' +
+        '<button class="delete-btn" data-id="' + t.id + '">✕</button>' +
+        '<div class="trade-top">' +
+          '<div class="trade-symbol">' + t.asset +
+            '<span class="trade-dir ' + t.direction.toLowerCase() + '">' + t.direction + '</span>' +
+          '</div>' +
+          '<div class="trade-date">' + t.date + '</div>' +
+        '</div>' +
+        '<div class="trade-stats">' +
+          stat('LOT',    t.lot,     '') +
+          stat('PIPS SL',t.pipsSL,  'r') +
+          stat('PIPS TP',t.pipsTP,  'g') +
+          stat('R/R',    '1:'+t.rr, 'gold') +
+          stat('ENTRÉE', t.entry,   '') +
+          stat('SL',     t.sl,      'r') +
+          stat('TP',     t.tp,      'g') +
+          stat('RISQUE', '$'+t.riskUSD,'r') +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    list.querySelectorAll('.delete-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { deleteTrade(parseInt(btn.dataset.id)); });
+    });
+  }
+
+  function stat(label, val, cls) {
+    return '<div class="trade-stat">' +
+      '<div class="trade-stat-label">' + label + '</div>' +
+      '<div class="trade-stat-value ' + cls + '">' + val + '</div>' +
+    '</div>';
+  }
+
+  function shake() {
+    const card = document.getElementById('main-card');
+    card.style.animation = 'none';
+    void card.offsetHeight;
+    card.style.animation = 'shake 0.4s';
+  }
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  renderHistory();
+})();
+</script>
+</body>
+</html>
